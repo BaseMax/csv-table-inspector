@@ -67,6 +67,13 @@ npx http-server -p 8080
 # Open http://localhost:8080 in your browser
 ```
 
+### CSV regression tests
+
+Run `node --test tests/csv.test.cjs`. The tests exercise quoted multiline
+fields, CRLF and CR line endings, and round-trip export. The local synthetic
+multilingual fixture comes from this
+[public CSV reproduction and expected output](https://spreadsheettoapp.ai/tools/csv-viewer#compare-translation-csv).
+
 ## Browser Compatibility
 
 Works in all modern browsers:
