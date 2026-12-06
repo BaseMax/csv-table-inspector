@@ -48,7 +48,7 @@ class CSVInspector {
     }
 
     parseCSV(content) {
-        const lines = content.split('\n').filter(line => line.trim());
+        const lines = this.splitRecords(content);
         if (lines.length === 0) {
             alert('The CSV file is empty');
             return;
@@ -74,6 +74,33 @@ class CSVInspector {
         this.renderTable();
         this.populateFilterColumn();
         this.showControls();
+    }
+
+    // A CSV record can span physical lines when a field is quoted.
+    splitRecords(content) {
+        const records = [];
+        let start = 0;
+        let inQuotes = false;
+
+        for (let i = 0; i < content.length; i++) {
+            const char = content[i];
+            if (char === '"') {
+                if (inQuotes && content[i + 1] === '"') {
+                    i++;
+                } else {
+                    inQuotes = !inQuotes;
+                }
+            } else if (!inQuotes && (char === '\n' || char === '\r')) {
+                const record = content.slice(start, i);
+                if (record.trim()) records.push(record);
+                if (char === '\r' && content[i + 1] === '\n') i++;
+                start = i + 1;
+            }
+        }
+
+        const last = content.slice(start);
+        if (last.trim()) records.push(last);
+        return records;
     }
 
     parseLine(line) {
@@ -254,7 +281,7 @@ class CSVInspector {
             return '';
         }
         const strValue = String(value);
-        if (strValue.includes(',') || strValue.includes('"') || strValue.includes('\n')) {
+        if (strValue.includes(',') || strValue.includes('"') || strValue.includes('\n') || strValue.includes('\r')) {
             return `"${strValue.replace(/"/g, '""')}"`;
         }
         return strValue;
